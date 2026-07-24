@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英検®2級 要約バトル採点</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#FFF3D6;
+    --bg2:#FFE0EC;
+    --pink:#FF5C8A;
+    --pink-deep:#E8447A;
+    --orange:#FF9A44;
+    --yellow:#FFC93C;
+    --mint:#28C99A;
+    --sky:#3FA9F5;
+    --grape:#9B5DE5;
+    --ink:#2E2A47;
+    --ink-soft:#726C8E;
+    --card:#FFFFFF;
+    --line:#2E2A47;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 8% 8%, rgba(255,201,60,.35), transparent 40%),
+      radial-gradient(circle at 92% 18%, rgba(63,169,245,.28), transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(255,92,138,.22), transparent 45%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    padding-bottom:60px;
+  }
+  header{
+    text-align:center;
+    padding:34px 16px 22px;
+    position:relative;
+  }
+  header .badge{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.14em;
+    background:var(--ink);
+    color:#fff;
+    padding:5px 14px;
+    border-radius:999px;
+    margin-bottom:12px;
+  }
+  header h1{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:clamp(24px,7vw,34px);
+    margin:0 0 8px;
+    color:var(--ink);
+    text-shadow:3px 3px 0 var(--yellow);
+  }
+  header p{
+    margin:0 auto;
+    max-width:420px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    line-height:1.7;
+    font-weight:500;
+  }
+  main{
+    max-width:640px;
+    margin:0 auto;
+    padding:8px 16px 0;
+  }
+  .card{
+    background:var(--card);
+    border:3px solid var(--line);
+    border-radius:24px;
+    box-shadow:5px 5px 0 var(--line);
+    margin-bottom:22px;
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 18px;
+    background:var(--sun, var(--yellow));
+    border-bottom:3px solid var(--line);
+  }
+  .card-head.step1{background:var(--sky);}
+  .card-head.step2{background:var(--pink);}
+  .card-head .emoji{font-size:20px;}
+  .card-head h2{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:15.5px;
+    font-weight:700;
+    margin:0;
+    color:#fff;
+    text-shadow:1px 1px 0 rgba(0,0,0,.15);
+  }
+  .card-head .hint{
+    margin-left:auto;
+    font-size:10.5px;
+    font-family:'JetBrains Mono', monospace;
+    color:#fff;
+    background:rgba(0,0,0,.18);
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .card-body{padding:16px 18px 18px;}
+  textarea{
+    width:100%;
+    border:2.5px solid #ECE7F5;
+    background:#FCFBFF;
+    border-radius:16px;
+    padding:12px 14px;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:14.5px;
+    line-height:1.85;
+    color:var(--ink);
+    resize:vertical;
+    min-height:110px;
+  }
+  textarea:focus{
+    outline:none;
+    border-color:var(--sky);
+    box-shadow:0 0 0 4px rgba(63,169,245,.18);
+  }
+  #answerText{min-height:90px;}
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:700;
+  }
+  #wordCount{
+    padding:3px 10px;
+    border-radius:999px;
+    background:#ECE7F5;
+    color:var(--ink-soft);
+  }
+  #wordCount.good{background:var(--mint); color:#fff;}
+  #wordCount.warn{background:var(--pink); color:#fff;}
+
+  .grade-btn{
+    display:block;
+    width:100%;
+    padding:17px;
+    background:linear-gradient(135deg, var(--pink), var(--orange));
+    color:#fff;
+    border:3px solid var(--line);
+    border-radius:999px;
+    font-size:16px;
+    font-weight:900;
+    letter-spacing:.06em;
+    font-family:'Zen Maru Gothic', sans-serif;
+    cursor:pointer;
+    box-shadow:4px 4px 0 var(--line);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .grade-btn:hover{transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--line);}
+  .grade-btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--line);}
+  .grade-btn:disabled{background:#C9C4D8; cursor:not-allowed; box-shadow:none; transform:none;}
+  #status{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:12px;
+    font-weight:700;
+    min-height:18px;
+  }
+  #resultWrap{display:none;}
+
+  .result-head{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:22px 18px;
+    background:linear-gradient(135deg,#FFF3D6,#FFE0EC);
+    border-bottom:3px solid var(--line);
+  }
+  .medal{
+    flex-shrink:0;
+    width:88px; height:88px;
+    border-radius:50%;
+    background:linear-gradient(145deg, var(--yellow), var(--orange));
+    border:3px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-family:'Zen Maru Gothic', sans-serif;
+    box-shadow:3px 3px 0 var(--line);
+    animation:pop .35s ease;
+  }
+  @keyframes pop{
+    0%{transform:scale(.5); opacity:0;}
+    70%{transform:scale(1.08); opacity:1;}
+    100%{transform:scale(1);}
+  }
+  .medal .n{font-size:28px; font-weight:900; line-height:1; text-shadow:1px 1px 0 rgba(0,0,0,.15);}
+  .medal .d{font-size:9.5px; font-weight:700; margin-top:2px;}
+  .result-head h3{
+    margin:0 0 4px;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:17px;
+  }
+  .result-head p{
+    margin:0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    padding:18px;
+  }
+  .stat{
+    border:2.5px solid #ECE7F5;
+    border-radius:16px;
+    padding:12px 14px;
+  }
+  .stat .top{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:8px;
+  }
+  .stat .icon{
+    width:24px; height:24px;
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px;
+    flex-shrink:0;
+    color:#fff;
+  }
+  .stat.content .icon{background:var(--sky);}
+  .stat.organization .icon{background:var(--mint);}
+  .stat.vocabulary .icon{background:var(--grape);}
+  .stat.grammar .icon{background:var(--pink);}
+  .stat .label{font-size:12px; font-weight:700; color:var(--ink);}
+  .hearts{display:flex; gap:3px; margin-bottom:8px;}
+  .hearts span{
+    width:16px; height:16px;
+    border-radius:5px;
+    background:#ECE7F5;
+  }
+  .hearts span.on{background:var(--yellow);}
+  .stat .comment{font-size:12px; line-height:1.7; color:var(--ink-soft); font-weight:500;}
+
+  .bubble-section{padding:0 18px 4px;}
+  .bubble{
+    border-radius:18px;
+    padding:14px 16px;
+    margin-bottom:12px;
+    border:2.5px solid var(--line);
+  }
+  .bubble.good{background:#E9FBF3;}
+  .bubble.improve{background:#FFF1E8;}
+  .bubble .btitle{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:13px;
+    font-weight:700;
+    margin:0 0 8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .bubble.good .btitle{color:#159768;}
+  .bubble.improve .btitle{color:#D97324;}
+  ul.point-list{margin:0; padding-left:0; list-style:none;}
+  ul.point-list li{
+    font-size:12.5px;
+    line-height:1.8;
+    padding-left:20px;
+    position:relative;
+    margin-bottom:4px;
+    font-weight:500;
+  }
+  .bubble.good li::before{content:"⭐"; position:absolute; left:0; top:1px; font-size:11px;}
+  .bubble.improve li::before{content:"✏️"; position:absolute; left:0; top:1px; font-size:11px;}
+
+  .overall{
+    margin:0 18px 20px;
+    padding:14px 16px;
+    background:var(--ink);
+    color:#fff;
+    border-radius:16px;
+    font-size:12.5px;
+    line-height:1.8;
+    font-weight:500;
+  }
+  .overall b{font-family:'Zen Maru Gothic', sans-serif; display:block; margin-bottom:4px; font-size:12px; color:var(--yellow);}
+
+  .disclaimer{
+    max-width:640px;
+    margin:24px auto 0;
+    padding:0 18px;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    line-height:1.8;
+  }
+  .error-box{
+    background:#FFE3E3;
+    border:2.5px solid var(--pink-deep);
+    color:var(--pink-deep);
+    padding:12px 16px;
+    border-radius:16px;
+    font-size:13px;
+    font-weight:600;
+    margin-top:10px;
+    display:none;
+  }
+  @media (max-width:480px){
+    .stat-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">EIKEN 2 ★ SUMMARY QUEST</span>
+  <h1>要約バトル採点シート✏️</h1>
+  <p>問題文と自分の要約を入力してボタンを押すと、内容・構成・語彙・文法の4つのステータスで採点されるよ！</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="card-head step1">
+      <span class="emoji">📘</span>
+      <h2>もんだいぶん（原文）</h2>
+      <span class="hint">3段落</span>
+    </div>
+    <div class="card-body">
+      <textarea id="passageText" placeholder="ここに要約問題の英文（原文）を貼り付けてね。&#10;例：In many countries, online learning has become...（第1段落：テーマ）"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head step2">
+      <span class="emoji">✏️</span>
+      <h2>あなたの要約</h2>
+      <span class="hint">45-55 words</span>
+    </div>
+    <div class="card-body">
+      <textarea id="answerText" placeholder="書いた要約をここに入力（または貼り付け）してね。"></textarea>
+      <div class="meta-row">
+        <span>語数カウント</span>
+        <span id="wordCount">0 words</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="grade-btn" id="gradeBtn">🎯 採点スタート！</button>
+  <div id="status"></div>
+  <div class="error-box" id="errorBox"></div>
+
+  <div id="resultWrap" class="card">
+    <div class="result-head">
+      <div class="medal">
+        <span class="n" id="stampScore">-</span>
+        <span class="d">／16点</span>
+      </div>
+      <div>
+        <h3>採点結果</h3>
+        <p id="wordCountResult">語数：-</p>
+      </div>
+    </div>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="bubble-section">
+      <div class="bubble good">
+        <p class="btitle">🎉 よかったところ</p>
+        <ul class="point-list" id="goodList"></ul>
+      </div>
+      <div class="bubble improve">
+        <p class="btitle">💪 のびしろポイント</p>
+        <ul class="point-list" id="improveList"></ul>
+      </div>
+    </div>
+    <div class="overall"><b>先生からのコメント</b><span id="overallComment"></span></div>
+  </div>
+
+</main>
+
+<p class="disclaimer">
+  ※本ツールはAIによる自動採点の参考ツールです。英検®は公益財団法人日本英語検定協会の登録商標であり、本ツールは同協会の承認・監修を受けたものではありません。最終的な評価は教員が内容を確認の上でご判断ください。
+</p>
+
+<script>
+const passageEl = document.getElementById('passageText');
+const answerEl = document.getElementById('answerText');
+const wordCountEl = document.getElementById('wordCount');
+const gradeBtn = document.getElementById('gradeBtn');
+const statusEl = document.getElementById('status');
+const errorBox = document.getElementById('errorBox');
+const resultWrap = document.getElementById('resultWrap');
+
+function countWords(text){
+  const trimmed = text.trim();
+  if(!trimmed) return 0;
+  return trimmed.split(/\s+/).filter(Boolean).length;
+}
+
+answerEl.addEventListener('input', ()=>{
+  const n = countWords(answerEl.value);
+  wordCountEl.textContent = n + ' words';
+  wordCountEl.className = (n>=45 && n<=55) ? 'good' : (n>0 ? 'warn' : '');
+});
+
+const CRITERIA = [
+  {key:'content', label:'内容', icon:'💡', cls:'content'},
+  {key:'organization', label:'構成', icon:'🧩', cls:'organization'},
+  {key:'vocabulary', label:'語彙', icon:'📚', cls:'vocabulary'},
+  {key:'grammar', label:'文法', icon:'✅', cls:'grammar'}
+];
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function heartsHtml(score){
+  let html = '';
+  for(let i=0;i<4;i++){
+    html += `<span class="${i<score ? 'on':''}"></span>`;
+  }
+  return html;
+}
+
+function renderResult(data, wordCount){
+  const total = Number(data.total) || 0;
+  document.getElementById('stampScore').textContent = total;
+  document.getElementById('wordCountResult').textContent =
+    `語数：${wordCount} words（適正範囲：45〜55語）`;
+
+  const grid = document.getElementById('statGrid');
+  grid.innerHTML = '';
+  CRITERIA.forEach(c=>{
+    const item = (data.scores && data.scores[c.key]) || {};
+    const score = Math.max(0, Math.min(4, Number(item.score) || 0));
+    const comment = item.comment || '';
+    const div = document.createElement('div');
+    div.className = 'stat ' + c.cls;
+    div.innerHTML = `
+      <div class="top">
+        <span class="icon">${c.icon}</span>
+        <span class="label">${c.label} ${score}/4</span>
+      </div>
+      <div class="hearts">${heartsHtml(score)}</div>
+      <div class="comment">${escapeHtml(comment)}</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  const goodList = document.getElementById('goodList');
+  goodList.innerHTML = (data.goodPoints || []).map(p=>`<li>${escapeHtml(p)}</li>`).join('') || '<li>-</li>';
+
+  const improveList = document.getElementById('improveList');
+  improveList.innerHTML = (data.improvementPoints || []).map(p=>`<li>${escapeHtml(p)}</li>`).join('') || '<li>-</li>';
+
+  document.getElementById('overallComment').textContent = data.overallComment || '';
+
+  resultWrap.style.display = 'block';
+  resultWrap.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// レスポンス中に説明文が混ざっても、最初の { から最後の } までを取り出して救済する
+function extractJson(raw){
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if(start === -1 || end === -1 || end < start){
+    throw new Error('採点結果の形式を読み取れませんでした');
+  }
+  return raw.slice(start, end + 1);
+}
+
+async function gradeSummary(){
+  const passage = passageEl.value.trim();
+  const answer = answerEl.value.trim();
+  errorBox.style.display = 'none';
+
+  if(!passage || !answer){
+    errorBox.textContent = '問題文と要約の両方を入力してね！';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  const wordCount = countWords(answer);
+
+  gradeBtn.disabled = true;
+  statusEl.textContent = '採点中... 🔍（少し待ってね）';
+  resultWrap.style.display = 'none';
+
+  const systemPrompt = `あなたは英検®2級ライティングの要約問題を採点する、経験豊富で客観的な採点者です。忖度や過度な高評価を避け、基準に忠実に厳密に採点してください。出力は簡潔にし、指定した文字数の目安を必ず守ってください（JSON全体が長くなりすぎると出力が途中で切れてしまうため）。
+
+【採点基準（英検®2級 要約問題）】
+- 配点：16点満点（内容4点／構成4点／語彙4点／文法4点）
+- 適正語数：45〜55語（範囲外は評価やコメントに反映するが、語数のみで機械的に0点にはしない）
+- 要約は「原文の筆者が言っていること」を客観的にまとめるものであり、"I think" 等の自分の意見を書くのは不適切
+- 原文は基本的に3段落構成：第1段落＝テーマ提示、第2段落＝ある意見・立場とその根拠、第3段落＝別の意見・立場とその根拠（対比）
+
+【4観点の評価ポイント】
+1. 内容：原文の各段落の要点を過不足なく含むか。不要な具体例・数値・固有名詞を削れているか。
+2. 構成：論理的なつながり、段落順の維持、However等のつなぎ言葉の適切な使用。
+3. 語彙：原文の丸写しでなく言い換え（パラフレーズ）できているか（具体語→抽象語、節→句など）。
+4. 文法：文法的な正確さ。
+
+以下の「問題文（原文）」と「生徒の解答」を総合的に見て採点してください。
+回答は必ず次のJSON形式のみを出力し、前置き・説明・コードブロック記号（\`\`\`）は一切含めないでください。日本語で書き、各項目は指定の文字数を厳守してください。
+
+{
+  "scores": {
+    "content": {"score": 0-4の整数, "comment": "20字以内のコメント"},
+    "organization": {"score": 0-4の整数, "comment": "20字以内のコメント"},
+    "vocabulary": {"score": 0-4の整数, "comment": "20字以内のコメント"},
+    "grammar": {"score": 0-4の整数, "comment": "20字以内のコメント（誤りがあれば箇所を短く指摘）"}
+  },
+  "total": 0-16の整数（4観点の合計）,
+  "goodPoints": ["15字以内のよい点を1つ", "15字以内のよい点を1つ"],
+  "improvementPoints": ["15字以内の改善点を1つ", "15字以内の改善点を1つ"],
+  "overallComment": "40字以内の全体講評"
+}`;
+
+  const userPrompt = `【問題文（原文）】
+${passage}
+
+【生徒の解答】（語数：${wordCount}語）
+${answer}`;
+
+  try{
+    // Claudeアカウント不要：APIキーはNetlify Functions側に隠してあり、
+    // ブラウザはこの自前のサーバー関数 (/.netlify/functions/grade) だけを呼び出す。
+    const response = await fetch("/.netlify/functions/grade", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system: systemPrompt,
+        messages: [
+          { role: "user", content: userPrompt }
+        ]
+      })
+    });
+
+    if(!response.ok){
+      const errText = await response.text().catch(()=> '');
+      throw new Error(`採点サーバーエラー (${response.status}) ${errText.slice(0,120)}`);
+    }
+
+    const data = await response.json();
+    const textBlocks = (data.content || []).filter(b=>b.type === 'text').map(b=>b.text);
+    const raw = textBlocks.join('\n').trim();
+
+    let parsed;
+    try{
+      parsed = JSON.parse(extractJson(raw));
+    }catch(e){
+      console.error('parse failed, raw was:', raw);
+      throw new Error('採点結果の解析に失敗しました。もう一度「採点スタート」を押してください。');
+    }
+
+    renderResult(parsed, wordCount);
+    statusEl.textContent = '';
+  }catch(err){
+    console.error(err);
+    errorBox.textContent = '採点中にエラーが発生しました：' + err.message;
+    errorBox.style.display = 'block';
+    statusEl.textContent = '';
+  }finally{
+    gradeBtn.disabled = false;
+  }
+}
+
+gradeBtn.addEventListener('click', gradeSummary);
+</script>
+
+</body>
+</html>
